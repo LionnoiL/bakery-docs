@@ -15,7 +15,7 @@ cd "$APP/backend"
 PY=.venv/bin/python
 $PY -m app.server migrate >/dev/null 2>&1
 $PY -m app.server seed >/dev/null
-$PY "$HERE/demo_data.py"
+$PY "$HERE/demo_data.py" "$WORK/prices.xlsx"
 rm -rf "$WORK/mail"; $PY "$HERE/smtp_sink.py" 2525 "$WORK/mail" &
 trap 'kill $!' EXIT
 $PY -m app.server serve --port 8012

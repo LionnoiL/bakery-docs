@@ -5,9 +5,11 @@ bakery_docs — робочу базу не чіпає. Усі назви, цін
 """
 
 import random
+import sys
 from datetime import time, timedelta
 from decimal import Decimal
 
+from openpyxl import Workbook
 from sqlalchemy import select
 
 from app.core.config import settings as env
@@ -22,6 +24,7 @@ from app.models.document import Document  # noqa: E402
 from app.models.employee import Employee, Role  # noqa: E402
 from app.models.partner import Shop, Supplier  # noqa: E402
 from app.models.product import Product  # noqa: E402
+from app.models.recipe import RecipeVersion  # noqa: E402
 from app.schemas.document import DocumentIn  # noqa: E402
 from app.services import documents as docs  # noqa: E402
 from app.services import settings as settings_svc  # noqa: E402
@@ -159,6 +162,8 @@ def main() -> None:
             db.get(Product, pid[name]).barcode = ean(i)
         for x in db.scalars(select(Document)):
             x.comment, x.doc_time = "Початкові залишки", time(7, 30)
+        for v in db.scalars(select(RecipeVersion)):
+            v.comment = None
         shops = list(db.scalars(select(Shop).order_by(Shop.id)))
         suppliers = {s.name: s.id for s in db.scalars(select(Supplier))}
         today, keeper = business_today(), people["storekeeper"]
@@ -197,6 +202,13 @@ def main() -> None:
         for x, q in (("Пиріжок з сиром", 24), ("Хачапурі", 16), ("Пиріжок з сиром", 12)):
             workshop.add(db, people["workshop"], pid[x], Decimal(q))
         db.commit()
+    # Файл для розділу про імпорт: три правильні рядки й один з помилкою в назві.
+    wb = Workbook()
+    wb.active.append(["Код", "Назва*", "Ціна*", "Діє з"])
+    for name, price in (("Хачапурі", 47.5), ("Мініпіца", 33), ("Сосиска в тісті", 28.5),
+                        ("Сосиска в тесті", 28.5)):
+        wb.active.append([None, name, price, None])
+    wb.save(sys.argv[1])
     print("Демо-дані для інструкції готові")
 
 
