@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Інструкція користувача — Bakery, облік пекарні</title>
+<style>
+  :root { --accent: #a0652d; --border: #e5e7eb; --muted: #6b7280; --bg-soft: #f6f8fa; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1f2328;
+    line-height: 1.65;
+    background: #fff;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 32px 20px 96px; }
+  h1 { font-size: 30px; line-height: 1.25; border-bottom: 2px solid var(--border); padding-bottom: 14px; margin-top: 8px; }
+  h2 { font-size: 23px; margin-top: 44px; padding-top: 12px; border-top: 1px solid var(--border); scroll-margin-top: 20px; }
+  h3 { font-size: 18px; margin-top: 28px; scroll-margin-top: 20px; }
+  h2:target, h3:target { animation: flash 1.6s ease; }
+  @keyframes flash { 0% { background: #fff3bf; } 100% { background: transparent; } }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  img {
+    max-width: 100%; height: auto; display: block;
+    margin: 16px 0; border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  }
+  code {
+    background: var(--bg-soft); padding: 2px 6px; border-radius: 4px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: .9em;
+  }
+  pre { background: var(--bg-soft); padding: 14px 16px; border-radius: 8px; overflow: auto; }
+  pre code { background: none; padding: 0; }
+  blockquote {
+    margin: 16px 0; padding: 8px 16px; border-left: 4px solid var(--accent);
+    background: var(--bg-soft); color: #374151; border-radius: 0 6px 6px 0;
+  }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--bg-soft); font-weight: 600; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  ul, ol { padding-left: 24px; }
+  li { margin: 4px 0; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+  /* Лівий сайдбар зі змістом */
+  :root { --sidebar-w: 300px; }
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
+    overflow-y: auto; background: var(--bg-soft); border-right: 1px solid var(--border);
+    padding: 20px 16px 40px; font-size: 14px; line-height: 1.45; z-index: 20;
+    overscroll-behavior: contain;
+  }
+  .sidebar-title { font-weight: 700; font-size: 16px; margin-bottom: 12px; }
+  .sidebar-title a { color: #1f2328; }
+  .sidebar p { margin: 16px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .sidebar ul { list-style: none; padding: 0; margin: 0; }
+  .sidebar li { margin: 0; }
+  .sidebar li a {
+    display: block; padding: 4px 8px; border-radius: 6px; color: #374151;
+    border-left: 3px solid transparent;
+  }
+  .sidebar li a:hover { background: #eaeef2; text-decoration: none; }
+  .sidebar li a.active { background: #f5ebe0; color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .wrap { margin-left: calc(var(--sidebar-w) + max(0px, (100vw - var(--sidebar-w) - 900px) / 2)); margin-right: auto; }
+  .menu-btn, .backdrop { display: none; }
+  @media (max-width: 1000px) {
+    .sidebar { transform: translateX(-100%); transition: transform .2s ease; box-shadow: 4px 0 16px rgba(0,0,0,.12); }
+    .sidebar.open { transform: none; }
+    .wrap { margin-left: auto; padding-top: 64px; }
+    .menu-btn {
+      display: block; position: fixed; top: 12px; left: 12px; z-index: 15;
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 12px; font-size: 15px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+    .backdrop.open { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 18; }
+  }
+  @media (max-width: 640px) { .wrap { padding: 64px 14px 64px; } table { display: block; overflow-x: auto; } }
+  img[src$="login.png"] { max-width: 320px; }
+  .phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .phones img { margin: 8px 0; }
+  @media (max-width: 640px) { .phones { grid-template-columns: 1fr; } .phones img { max-width: 280px; } }
+  .top-link {
+    position: fixed; right: 20px; bottom: 20px; background: var(--accent); color: #fff;
+    width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 20px; box-shadow: 0 4px 12px rgba(0,0,0,.2); z-index: 10;
+  }
+  .top-link:hover { text-decoration: none; opacity: .9; }
+</style>
+</head>
+<body>
+<nav class="sidebar" id="sidebar" aria-label="Зміст">
+<div class="sidebar-title"><a href="#">Інструкція користувача</a></div>
+{{nav}}
+</nav>
+<button class="menu-btn" id="menu-btn" aria-label="Зміст" aria-controls="sidebar" aria-expanded="false">☰ Зміст</button>
+<div class="backdrop" id="backdrop"></div>
+<div class="wrap">
+<h1 id="інструкція-користувача">Інструкція користувача — Bakery, облік пекарні</h1>
+<blockquote>
+<p>Покрокова інструкція для персоналу пекарні. Знайдіть потрібну дію у змісті.
+Актуально для версії програми 0.1.5 · оновлено 15.12.2026. Інструкція доповнюється: зараз описано щоденну роботу.</p>
+</blockquote>
+{{body}}
+</div>
+<a href="#" class="top-link" title="Нагору" aria-label="Нагору">↑</a>
+<script>
+(function () {
+  var sidebar = document.getElementById('sidebar');
+  var btn = document.getElementById('menu-btn');
+  var backdrop = document.getElementById('backdrop');
+  function setOpen(open) {
+    sidebar.classList.toggle('open', open);
+    backdrop.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function () { setOpen(!sidebar.classList.contains('open')); });
+  backdrop.addEventListener('click', function () { setOpen(false); });
+  sidebar.addEventListener('click', function (e) { if (e.target.closest('li a')) setOpen(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+
+  // Підсвічування поточного розділу
+  var links = {};
+  sidebar.querySelectorAll('li a[href^="#"]').forEach(function (a) {
+    links[decodeURIComponent(a.getAttribute('href').slice(1))] = a;
+  });
+  var heads = Array.prototype.filter.call(document.querySelectorAll('.wrap h2[id]'), function (h) { return links[h.id]; });
+  var current = null;
+  function update() {
+    var y = window.scrollY + 120, found = heads[0];
+    for (var i = 0; i < heads.length; i++) { if (heads[i].offsetTop <= y) found = heads[i]; else break; }
+    var a = found && links[found.id];
+    if (a === current) return;
+    if (current) current.classList.remove('active');
+    current = a;
+    if (a) {
+      a.classList.add('active');
+      var r = a.getBoundingClientRect(), sr = sidebar.getBoundingClientRect();
+      if (r.top < sr.top + 40 || r.bottom > sr.bottom - 40) sidebar.scrollTop += r.top - sr.top - sr.height / 2;
+    }
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; update(); }); }
+  }, { passive: true });
+  window.addEventListener('load', update);
+  update();
+})();
+</script>
+</body>
+</html>
