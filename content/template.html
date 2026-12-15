@@ -49,10 +49,13 @@
   :root { --sidebar-w: 300px; }
   .sidebar {
     position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
-    overflow-y: auto; background: var(--bg-soft); border-right: 1px solid var(--border);
-    padding: 20px 16px 40px; font-size: 14px; line-height: 1.45; z-index: 20;
-    overscroll-behavior: contain;
+    display: flex; flex-direction: column;
+    background: var(--bg-soft); border-right: 1px solid var(--border);
+    padding-top: 20px; font-size: 14px; line-height: 1.45; z-index: 20;
   }
+  /* Заголовок і пошук на місці — прокручуються лише пункти */
+  .sidebar-title, .search { flex: none; padding: 0 16px; }
+  .sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 40px; }
   .sidebar-title { font-weight: 700; font-size: 16px; margin-bottom: 12px; }
   .sidebar-title a { color: #1f2328; }
   .sidebar p { margin: 16px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
@@ -65,7 +68,7 @@
   .sidebar li a:hover { background: #eaeef2; text-decoration: none; }
   .sidebar li a.active { background: #f5ebe0; color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
   /* Пошук */
-  .search { position: sticky; top: -20px; background: var(--bg-soft); padding: 8px 0; margin: -4px 0 4px; z-index: 1; }
+  .search { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
   .search input {
     width: 100%; padding: 9px 12px; font: inherit; font-size: 15px; color: inherit;
     background: #fff; border: 1px solid #c9ced6; border-radius: 8px;
@@ -108,12 +111,14 @@
 <nav class="sidebar" id="sidebar" aria-label="Зміст">
 <div class="sidebar-title"><a href="#">Інструкція користувача</a></div>
 <div class="search"><input type="search" id="search" placeholder="Пошук в інструкції" aria-label="Пошук в інструкції" autocomplete="off"></div>
+<div class="sidebar-scroll" id="sidebar-scroll">
 <div id="results" hidden>
 <p class="search-info" id="search-info" role="status"></p>
 <ul class="results" id="results-list"></ul>
 </div>
 <div id="toc">
 {{nav}}
+</div>
 </div>
 </nav>
 <button class="menu-btn" id="menu-btn" aria-label="Зміст і пошук" aria-controls="sidebar" aria-expanded="false">☰ Зміст і пошук</button>
@@ -243,7 +248,7 @@
       li.append(a); list.append(li);
     });
   }
-  input.addEventListener('input', search);
+  input.addEventListener('input', function () { search(); document.getElementById('sidebar-scroll').scrollTop = 0; });
   input.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { var a = list.querySelector('a'); if (a) a.click(); }
     if (e.key === 'Escape' && input.value) { e.stopPropagation(); input.value = ''; search(); }
@@ -265,8 +270,8 @@
     current = a;
     if (a) {
       a.classList.add('active');
-      var r = a.getBoundingClientRect(), sr = sidebar.getBoundingClientRect();
-      if (r.top < sr.top + 40 || r.bottom > sr.bottom - 40) sidebar.scrollTop += r.top - sr.top - sr.height / 2;
+      var r = a.getBoundingClientRect(), list = document.getElementById('sidebar-scroll'), sr = list.getBoundingClientRect();
+      if (r.top < sr.top + 40 || r.bottom > sr.bottom - 40) list.scrollTop += r.top - sr.top - sr.height / 2;
     }
   }
   var ticking = false;
