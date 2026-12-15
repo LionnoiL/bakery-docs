@@ -8,6 +8,8 @@ WORK="$HERE/../.demo"
 mkdir -p "$WORK"
 export DATABASE_URL="postgresql+psycopg://bakery:bakery@localhost:5435/bakery_docs"
 export STATIC_DIR="$WORK/static" UPLOAD_DIR="$WORK/uploads" BACKUP_DIR="$WORK/backups" PYTHONPATH=.
+# Каса в демо — лише заглушки: справжній ПРРО, термінал і принтер недосяжні за жодних умов.
+export DM_SIMULATION=true DM_DEFAULT_URL="http://127.0.0.1:1"
 # Бекап у демо: pg_dump і pg_restore — з контейнера Postgres (на машині їх може не бути).
 mkdir -p "$WORK/pgbin"; export PG_BIN_DIR="$WORK/pgbin"; rm -rf "$WORK/backups"
 cat >"$WORK/pgbin/pg_dump" <<'SH'
