@@ -4,6 +4,7 @@ import html
 import pathlib
 import re
 import struct
+from collections import Counter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -13,13 +14,18 @@ def slug(text: str) -> str:
 
 
 nav, body, opened = [], [], False
-for part in sorted((ROOT / "content").glob("*.txt")):
-    for row in part.read_text().splitlines():
+parts = [p.read_text().splitlines() for p in sorted((ROOT / "content").glob("*.txt"))]
+# Посилання має і підзаголовок, якщо його назва на сторінці одна.
+titles = Counter(slug(r.lstrip("#")) for p in parts for r in p if r.startswith("##"))
+for part in parts:
+    for row in part:
         if row.startswith("@@"):
             nav.append(("</ul>\n" if opened else "") + f"<p><strong>{row[2:]}</strong></p>\n<ul>")
             opened = True
         elif row.startswith("###"):
-            body.append(f"<h3>{row[3:]}</h3>")
+            anchor = slug(row[3:])
+            attr = f' id="{anchor}"' if titles[anchor] == 1 else ""
+            body.append(f"<h3{attr}>{row[3:]}</h3>")
         elif row.startswith("##"):
             nav.append(f'<li><a href="#{slug(row[2:])}">{row[2:]}</a></li>')
             body.append(f'<h2 id="{slug(row[2:])}">{row[2:]}</h2>')
