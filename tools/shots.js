@@ -73,7 +73,7 @@ if (require.main === module)
   (async () => {
     const b = await chromium.launch({ executablePath: process.env.CHROMIUM });
     const only = process.argv[2];
-    const stages = { 1: require("./stage1.js"), 2: require("./stage2.js"), 3: require("./stage3.js") };
+    const stages = { 1: require("./stage1.js"), 2: require("./stage2.js"), 3: require("./stage3.js"), 4: require("./stage4.js") };
     for (const [k, run] of Object.entries(stages)) if (!only || only === k) await run(b, { open, h, PHONE, DESK });
     await b.close();
   })().catch((e) => { console.error(String(e).slice(0, 900)); process.exit(1); });

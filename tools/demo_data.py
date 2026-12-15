@@ -153,6 +153,7 @@ def main() -> None:
         cfg = settings_svc.get_settings(db)
         cfg.allow_negative_stock = False
         cfg.backup_enabled = False
+        cfg.money_since = business_today().replace(day=1)
         cfg.smtp_host, cfg.smtp_port, cfg.smtp_security = "localhost", 2525, "none"
         cfg.smtp_from = "pekarnya@example.com"
         db.flush()
@@ -191,7 +192,7 @@ def main() -> None:
                 [{"product_id": pid[x], "qty": q} for x, q in made.items()])
             for k, shop in enumerate(shops):
                 doc("transfer", on, time(14, 5 + 10 * k), shop_id=shop.id,
-                    lines=[{"product_id": pid[x], "qty": q // 4} for x, q in made.items()])
+                    lines=[{"product_id": pid[x], "qty": q // (3, 4, 6)[k % 3]} for x, q in made.items()])
             if n % 6 == 0:
                 doc("writeoff", on, time(17, 30), reason_id=spoiled, comment="Прокисло",
                     lines=[{"product_id": pid["Молоко 2,5%"], "qty": 2}])
