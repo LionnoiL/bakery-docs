@@ -3,6 +3,7 @@
 import html
 import pathlib
 import re
+import struct
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -24,9 +25,13 @@ for part in sorted((ROOT / "content").glob("*.txt")):
             body.append(f'<h2 id="{slug(row[2:])}">{row[2:]}</h2>')
         elif m := re.fullmatch(r"\[\[(.+?)\|(.+)\]\]", row):
             name, alt = m.groups()
-            assert (ROOT / f"screenshots/{name}.png").is_file(), name
+            png = ROOT / f"screenshots/{name}.png"
+            assert png.is_file(), name
+            # Розміри наперед: без них сторінка стрибає, поки довантажуються знімки.
+            w, h = struct.unpack(">II", png.read_bytes()[16:24])
             body.append(
-                f'<img src="screenshots/{name}.png" alt="{html.escape(alt)}" loading="lazy">'
+                f'<img src="screenshots/{name}.png" alt="{html.escape(alt)}" '
+                f'width="{w}" height="{h}" loading="lazy">'
             )
         else:
             body.append(row)

@@ -64,6 +64,20 @@
   }
   .sidebar li a:hover { background: #eaeef2; text-decoration: none; }
   .sidebar li a.active { background: #f5ebe0; color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  /* Пошук */
+  .search { position: sticky; top: -20px; background: var(--bg-soft); padding: 8px 0; margin: -4px 0 4px; z-index: 1; }
+  .search input {
+    width: 100%; padding: 9px 12px; font: inherit; font-size: 15px; color: inherit;
+    background: #fff; border: 1px solid #c9ced6; border-radius: 8px;
+  }
+  .search input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  .sidebar .search-info { margin: 8px 0; font-size: 13px; text-transform: none; letter-spacing: 0; }
+  .sidebar .results a { padding: 8px; margin-bottom: 4px; }
+  .results b { display: block; color: #1f2328; font-weight: 600; }
+  .results small { display: block; font-size: 13px; color: #57606a; overflow-wrap: anywhere; }
+  mark { background: #ffe08a; color: inherit; border-radius: 2px; }
+  .found { animation: flash 2.4s ease; }
+  [hidden] { display: none !important; }
   .wrap { margin-left: calc(var(--sidebar-w) + max(0px, (100vw - var(--sidebar-w) - 900px) / 2)); margin-right: auto; }
   .menu-btn, .backdrop { display: none; }
   @media (max-width: 1000px) {
@@ -78,7 +92,7 @@
     .backdrop.open { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 18; }
   }
   @media (max-width: 640px) { .wrap { padding: 64px 14px 64px; } table { display: block; overflow-x: auto; } }
-  img[src$="login.png"] { max-width: 320px; }
+  img[src$="login.png"], img[src$="first-login.png"] { max-width: 320px; }
   .phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .phones img { margin: 8px 0; }
   @media (max-width: 640px) { .phones { grid-template-columns: 1fr; } .phones img { max-width: 280px; } }
@@ -93,15 +107,22 @@
 <body>
 <nav class="sidebar" id="sidebar" aria-label="Зміст">
 <div class="sidebar-title"><a href="#">Інструкція користувача</a></div>
+<div class="search"><input type="search" id="search" placeholder="Пошук в інструкції" aria-label="Пошук в інструкції" autocomplete="off"></div>
+<div id="results" hidden>
+<p class="search-info" id="search-info" role="status"></p>
+<ul class="results" id="results-list"></ul>
+</div>
+<div id="toc">
 {{nav}}
+</div>
 </nav>
-<button class="menu-btn" id="menu-btn" aria-label="Зміст" aria-controls="sidebar" aria-expanded="false">☰ Зміст</button>
+<button class="menu-btn" id="menu-btn" aria-label="Зміст і пошук" aria-controls="sidebar" aria-expanded="false">☰ Зміст і пошук</button>
 <div class="backdrop" id="backdrop"></div>
 <div class="wrap">
 <h1 id="інструкція-користувача">Інструкція користувача — Bakery, облік пекарні</h1>
 <blockquote>
-<p>Покрокова інструкція для персоналу пекарні. Знайдіть потрібну дію у змісті.
-Актуально для версії програми 0.1.6 · оновлено 15.12.2026. Інструкція доповнюється: зараз описано щоденну роботу, меню, рецептури й ціни.</p>
+<p>Покрокова інструкція для персоналу пекарні. Знайдіть потрібну дію у змісті або через пошук.
+Актуально для версії програми 0.1.6 · оновлено 15.12.2026. Інструкція доповнюється: зараз описано щоденну роботу, меню, рецептури, ціни й адміністрування.</p>
 </blockquote>
 {{body}}
 </div>
@@ -119,7 +140,114 @@
   btn.addEventListener('click', function () { setOpen(!sidebar.classList.contains('open')); });
   backdrop.addEventListener('click', function () { setOpen(false); });
   sidebar.addEventListener('click', function (e) { if (e.target.closest('li a')) setOpen(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setOpen(false);
+    if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+      e.preventDefault(); setOpen(true); input.focus();
+    }
+  });
+
+  // Пошук: усі слова запиту — в одному підрозділі; закінчення слів не важливі
+  var input = document.getElementById('search');
+  var results = document.getElementById('results');
+  var list = document.getElementById('results-list');
+  var info = document.getElementById('search-info');
+  var toc = document.getElementById('toc');
+  var SAME = { 'бекап': ['резервн'], 'імейл': ['e-mail', 'пошт'], 'email': ['e-mail', 'пошт'], 'калькуляц': ['техкарт'],
+    'рецепт': ['техкарт'], 'юзер': ['співробітник'], 'користувач': ['співробітник'], 'прибуткув': ['прихід'] };
+  // Слова, які нічого не уточнюють у запиті
+  var SKIP = /^(не|як|що|де|чи|та|на|за|до|по|із|зі|для|від|при|або|це|мені|треба|можна|якщо|чому|коли)$/;
+  function norm(t) { return t.toLowerCase().replace(/[’ʼ`]/g, "'"); }
+  function stem(w) {
+    var s = w.replace(/(л?я?юється|л?яється|ається|ується|юється|иться|ться|тися|ення|ання|іння|увати|ювати|ити|ати|іти|ути|ого|ому|ими|ами|ями|ах|ях|ів|ою|ею|ій|их|им|ом|ем|[аеиіїоуюяєйь])$/, '');
+    return s.length >= 3 ? s : w;
+  }
+  function find(text, variants) { // початок слова, що збігається з одним із варіантів
+    var best = null;
+    variants.forEach(function (v) {
+      for (var i = text.indexOf(v); i >= 0; i = text.indexOf(v, i + 1)) {
+        if (i && /[a-zа-яіїєґ0-9']/.test(text[i - 1])) continue;
+        if (!best || i < best[0]) best = [i, v.length];
+        break;
+      }
+    });
+    return best;
+  }
+  var chunks = [], chunk = null, h2 = '';
+  document.querySelectorAll('.wrap h2, .wrap h3, .wrap p, .wrap li, .wrap tr').forEach(function (el) {
+    var text = el.textContent.replace(/\s+/g, ' ').trim();
+    if (/^H[23]$/.test(el.tagName)) {
+      if (el.tagName === 'H2') h2 = text;
+      chunk = { title: el.tagName === 'H2' ? text : h2 + ' → ' + text, head: norm(text), blocks: [{ el: el, text: text, low: norm(text) }] };
+      chunks.push(chunk);
+    } else if (chunk && text) chunk.blocks.push({ el: el, text: text, low: norm(text) });
+  });
+  function mark(node, text, words) { // текст із підсвіченими збігами, без innerHTML
+    var low = norm(text), pos = 0;
+    while (pos < text.length) {
+      var hit = null;
+      words.forEach(function (w) {
+        var f = find(' ' + low.slice(pos), w);
+        if (f && (!hit || f[0] < hit[0])) hit = f;
+      });
+      if (!hit) break;
+      var at = pos + hit[0] - 1, end = at + hit[1];
+      while (end < text.length && /[a-zа-яіїєґ0-9']/.test(low[end])) end++;
+      node.append(text.slice(pos, at));
+      var m = document.createElement('mark'); m.textContent = text.slice(at, end); node.append(m);
+      pos = end;
+    }
+    node.append(text.slice(pos));
+  }
+  function search() {
+    var words = norm(input.value).split(/[^a-zа-яіїєґ0-9'-]+/).filter(function (w) { return w.length > 1 && !SKIP.test(w); })
+      .map(function (w) { var s = stem(w); return [s].concat(SAME[s] || []); });
+    results.hidden = !words.length; toc.hidden = !!words.length;
+    list.textContent = '';
+    if (!words.length) return;
+    var hits = [], max = 0;
+    chunks.forEach(function (c) {
+      var best = null, top = 0, score = 0;
+      var got = words.filter(function (w) { return c.blocks.some(function (b) { return find(b.low, w); }); }).length;
+      if (!got || got < max) return;
+      max = got;
+      c.blocks.forEach(function (b, i) {
+        var n = words.filter(function (w) { return find(b.low, w); }).length;
+        if (i && n > top) { top = n; best = b; }
+      });
+      score = top + 10 * words.filter(function (w) { return find(c.head, w); }).length;
+      hits.push({ c: c, b: best, score: score, got: got });
+    });
+    hits = hits.filter(function (h) { return h.got === max; }); // усі слова, а якщо так немає — найбільше слів
+    hits.sort(function (a, b) { return b.score - a.score; });
+    info.textContent = hits.length ? (max < words.length ? 'Усіх слів разом немає. Схоже: ' : 'Знайдено місць: ') + hits.length : 'Нічого не знайдено. Спробуйте одне коротше слово.';
+    hits.forEach(function (h) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      var t = document.createElement('b'), s = document.createElement('small');
+      mark(t, h.c.title, words);
+      if (h.b) {
+        var from = 0, low = h.b.low;
+        words.forEach(function (w) { var f = find(low, w); if (f && (!from || f[0] < from)) from = f[0]; });
+        from = from > 50 ? h.b.text.indexOf(' ', from - 40) + 1 : 0;
+        var part = h.b.text.slice(from, from + 130);
+        mark(s, (from ? '… ' : '') + part + (from + 130 < h.b.text.length ? '…' : ''), words);
+      }
+      a.href = '#'; a.append(t, s);
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        // Збіг у заголовку — до заголовка, інакше — до самого абзацу
+        var el = h.score >= 10 || !h.b ? h.c.blocks[0].el : h.b.el;
+        el.scrollIntoView({ block: el === h.c.blocks[0].el ? 'start' : 'center' });
+        el.classList.remove('found'); void el.offsetWidth; el.classList.add('found');
+      });
+      li.append(a); list.append(li);
+    });
+  }
+  input.addEventListener('input', search);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { var a = list.querySelector('a'); if (a) a.click(); }
+    if (e.key === 'Escape' && input.value) { e.stopPropagation(); input.value = ''; search(); }
+  });
 
   // Підсвічування поточного розділу
   var links = {};
