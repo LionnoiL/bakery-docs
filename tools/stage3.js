@@ -83,6 +83,8 @@ module.exports = async (b, { open, h }) => {
   await x.shot("settings-company");
   await tab("Склад");
   await x.shot("settings-stock");
+  await tab("Цех");
+  await x.shot("settings-workshop");
 
   await tab("Пошта");
   const m = (label) => p.locator(".ant-form-item:visible").filter({ hasText: label }).locator("input").first();

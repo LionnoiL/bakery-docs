@@ -51,17 +51,32 @@ module.exports = async (b, { open, h, PHONE }) => {
   await t.p.getByRole("button", { name: "Додати" }).click(); await t.wait(500); await t.say();
   await t.p.getByText(/Мої записи/).click(); await t.wait(3200);
   await t.shot("workshop-mine");
+  // Начинка — на склад, пиріжки — одразу на торгову точку.
+  await t.p.getByText(/^Вироби$/).click(); await t.wait(500);
+  await t.p.getByRole("button", { name: /Начинка з капусти/ }).click(); await t.wait(500);
+  await t.p.locator(".ant-modal input").fill("5");
+  await t.p.getByRole("button", { name: "Додати" }).click(); await t.wait(600); await t.say();
+  await t.p.locator(".workshop-places").getByText("Центральний").click(); await t.wait(500);
+  await t.p.getByRole("button", { name: /Пиріжок з капустою/ }).click(); await t.wait(500);
+  await t.p.locator(".ant-modal input").fill("30"); await t.wait(3500);
+  await t.shot("workshop-shop");
+  await t.p.getByRole("button", { name: "Додати" }).click(); await t.wait(600); await t.say();
 
   // Чернетка цеху в «Документах»
   await x.p.reload(); await x.wait(1500);
   await x.p.locator(".ant-select").filter({ hasText: "Усі статуси" }).click();
   await x.p.locator(".ant-select-item-option:visible").filter({ hasText: "Чернетки" }).click();
   await x.wait(900);
-  const draft = x.p.locator("tbody tr.ant-table-row").filter({ hasText: "Внесено з цеху" });
+  const draft = x.p.locator("tbody tr.ant-table-row").filter({ hasText: "Внесено з цеху" }).filter({ hasText: "Виробництво" }).first();
   await draft.click();
   await x.shot("workshop-draft");
   await draft.dblclick(); await x.wait(1000);
   await x.btn("Зберегти й провести").click(); await x.wait(1000); await x.say();
+  // Переміщення з цеху: під час проведення виникає й випуск.
+  const move = x.p.locator("tbody tr.ant-table-row").filter({ hasText: "Внесено з цеху" }).filter({ hasText: "Переміщення" }).first();
+  await move.dblclick(); await x.wait(1000);
+  await x.shot("workshop-transfer", x.card());
+  await x.btn("Зберегти й провести").click(); await x.wait(1200); await x.say();
   await t.p.reload(); await t.wait(1500);
   await t.p.getByText(/Мої записи/).click(); await t.wait(500);
   console.log("   у цеху після проведення:", (await t.p.locator(".workshop-entry").first().innerText()).replace(/\n/g, " "));
@@ -69,7 +84,7 @@ module.exports = async (b, { open, h, PHONE }) => {
   // Переміщення
   await x.p.reload(); await x.wait(1500);
   await x.create("Переміщення");
-  await x.pick("Магазин", "Центральний");
+  await x.pick("Торгова точка", "Центральний");
   await x.line("Пиріжок з капустою", 20);
   await x.line("Пиріжок з м'ясом", 15);
   await x.line("Вертута з сиром", 12);
@@ -103,7 +118,7 @@ module.exports = async (b, { open, h, PHONE }) => {
 
   // Інвентаризація
   await x.create("Інвентаризація");
-  await x.btn("Заповнити всією сировиною").click(); await x.wait(1200); await x.say();
+  await x.btn("Заповнити всіма позиціями").click(); await x.wait(1200); await x.say();
   await x.p.getByLabel(/^Кількість Борошно/).fill("560");
   await x.p.getByLabel(/^Кількість Горох/).fill("60");
   await x.btn("Зберегти").click(); await x.wait(1500); await x.say();

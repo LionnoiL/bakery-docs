@@ -38,7 +38,7 @@ module.exports = async (b, { open, h }) => {
   // Файл обміну: позиція зі штрихкодом і без нього
   await api("PUT", "/settings", { smtp_host: "localhost", smtp_port: 2525 });
   const d = await doc("переміщення", { kind: "transfer", shop_id: shop.id, lines: [{ product_id: pie.id, qty: "3" }, { product_id: roll.id, qty: "2" }] });
-  if (!shop.emails?.length) console.log("   у магазину немає пошти");
+  if (!shop.emails?.length) console.log("   у точки немає пошти");
   await api("POST", `/documents/${d.id}/send`, null, "відправити");
 
   await doc("інвентаризація", { kind: "inventory", lines: [{ product_id: potato.id, qty: "100" }] });
@@ -47,7 +47,7 @@ module.exports = async (b, { open, h }) => {
   // Приклад на екрані: переміщення виробу без ціни
   const x = h(await open(b, "sklad")); const { p } = x;
   await x.menu("Документи");
-  await x.create("Переміщення"); await x.pick("Магазин", "Ринок"); await x.line("Рогалик", 5);
+  await x.create("Переміщення"); await x.pick("Торгова точка", "Ринок"); await x.line("Рогалик", 5);
   await x.btn("Зберегти й провести").click(); await x.wait(700); await x.say(); await x.shot("message-example");
 
   // Вхід

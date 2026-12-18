@@ -166,6 +166,10 @@ def main() -> None:
         for v in db.scalars(select(RecipeVersion)):
             v.comment = None
         shops = list(db.scalars(select(Shop).order_by(Shop.id)))
+        for s in shops:  # у демо-сіді вони «Магазин «…»», а в програмі — торгові точки
+            s.name = s.name.replace("Магазин", "Точка", 1)
+        semis = [(p.id, p.name) for p in db.scalars(
+            select(Product).where(Product.kind == "semi", Product.deleted_at.is_(None)))]
         suppliers = {s.name: s.id for s in db.scalars(select(Supplier))}
         today, keeper = business_today(), people["storekeeper"]
 
@@ -187,6 +191,9 @@ def main() -> None:
                         supplier_invoice=f"{1200 + n * 7 + k}",
                         lines=[{"product_id": pid[a], "qty": q, "price": Decimal(p)}
                                for a, q, p in items])
+            # Зранку готують н/ф із запасом: до вечора щось лишається на складі.
+            doc("production", on, time(6, 30), [
+                {"product_id": i, "qty": 9 if "Тісто" in n else 3} for i, n in semis])
             made = {x: rnd.randrange(12, 40, 4) for x in rnd.sample(names, 6)}
             doc("production", on, time(12, 40),
                 [{"product_id": pid[x], "qty": q} for x, q in made.items()])

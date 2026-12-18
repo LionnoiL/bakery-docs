@@ -45,12 +45,15 @@ module.exports = async (b, { open, h }) => {
   const rows = async (n = 4) => console.log("     ", (await p.locator("tbody tr.ant-table-row:visible").allInnerTexts()).slice(0, n).join(" / ").replace(/\s+/g, " "));
   const total = async () => console.log("      разом:", (await p.locator("tfoot:visible, .ant-table-summary:visible").allInnerTexts()).join(" ").replace(/\s+/g, " "));
   const group = async (name) => {
-    await p.locator(".ant-select:visible").filter({ hasText: /^(За|Нижче|Магазин)/ }).first().click(); await x.wait(400);
+    await p.locator(".ant-select:visible").filter({ hasText: /^(За|Нижче|Торгова)/ }).first().click(); await x.wait(400);
     await p.locator(".ant-select-item-option:visible").filter({ hasText: name }).click(); await x.wait(1200);
   };
   await x.menu("Звіти"); await x.wait(800);
   console.log("   вкладки:", (await p.locator("[role=tab]:visible").allInnerTexts()).join(", "));
   await x.shot("report-balance"); await rows(); await total();
+  await p.locator(".ant-segmented:visible").getByText("Напівфабрикати", { exact: true }).click(); await x.wait(1300);
+  await x.shot("report-balance-semi"); await rows(6);
+  await p.locator(".ant-segmented:visible").getByText("Сировина", { exact: true }).click(); await x.wait(1000);
   await tab("Рух"); await x.shot("report-movement");
   await row("Картопля").dblclick(); await x.wait(1200);
   await x.shot("report-movement-details", x.card());
@@ -82,15 +85,15 @@ module.exports = async (b, { open, h }) => {
   await p.getByRole("tab", { name: "Статті" }).click(); await x.wait(700);
   await p.getByRole("button", { name: "Створити" }).first().click(); await x.wait(400);
   await p.getByRole("menuitem", { name: "Стаття приходу" }).last().click(); await x.wait(600);
-  await p.locator(".ant-modal:visible input").first().fill("Оплата від магазинів");
+  await p.locator(".ant-modal:visible input").first().fill("Оплата від точок");
   await x.btn("Зберегти").click(); await x.wait(4000);
   await x.shot("money-articles");
   const arts = await api("GET", "/money/articles");
   const art = (dir, t) => (arts.items ?? arts).find((a) => a.direction === dir && a.name.includes(t)).id;
   for (const [kind, d, account, amount, article, comment, to] of [
     ["in", 1, "cash", "3500", ["in", "Початковий"]], ["in", 1, "bank", "12400", ["in", "Початковий"]],
-    ["in", 5, "bank", "18250", ["in", "магазинів"], "Магазин «Центральний»"], ["out", 6, "bank", "9860", ["out", "постачальнику"], "ТОВ «Молочарня-Демо»"],
-    ["transfer", 7, "bank", "8000", null, null, "cash"], ["in", 12, "bank", "16900", ["in", "магазинів"], "Магазин «Ринок»"],
+    ["in", 5, "bank", "18250", ["in", "точок"], "Точка «Центральний»"], ["out", 6, "bank", "9860", ["out", "постачальнику"], "ТОВ «Молочарня-Демо»"],
+    ["transfer", 7, "bank", "8000", null, null, "cash"], ["in", 12, "bank", "16900", ["in", "точок"], "Точка «Ринок»"],
     ["out", 12, "bank", "7200", ["out", "постачальнику"], "ТОВ «М'ясна лавка-Демо»"], ["out", 13, "cash", "640", ["out", "Господарські"], "Миючі засоби"]]) {
     const m = await api("POST", "/money/docs", { kind, doc_date: day(d), account, to_account: to ?? null, amount, article_id: article ? art(...article) : null, comment: comment ?? null });
     if (m?.id) await api("POST", `/money/docs/${m.id}/post`);

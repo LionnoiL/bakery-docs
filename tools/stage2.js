@@ -139,7 +139,7 @@ module.exports = async (b, { open, h }) => {
   await row("Млин").dblclick(); await x.wait(900);
   await x.shot("supplier-card", x.card());
   await close();
-  await x.menu("Магазини");
+  await x.menu("Торгові точки");
   await row("Ринок").dblclick(); await x.wait(900);
   await x.shot("shop-card", x.card());
 };
