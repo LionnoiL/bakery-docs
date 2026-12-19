@@ -1,6 +1,6 @@
 // Етап 4 — звіти й гроші.
 const API = `http://localhost:${process.env.DEMO_PORT || 8012}/api`;
-module.exports = async (b, { open, h }) => {
+module.exports = async (b, { open, h, PHONE }) => {
   const login = async (user) => {
     const t = await (await fetch(API + "/auth/login", { method: "POST", body: new URLSearchParams({ username: user, password: "demo-docs" }) })).json();
     return async (method, url, body) => {
@@ -76,6 +76,9 @@ module.exports = async (b, { open, h }) => {
 
   // Головна керівника
   await x.menu("Головна"); await x.wait(1500); await x.shot("home-owner");
+  const ph = h(await open(b, "admin", PHONE)); await ph.wait(1500);
+  console.log("   телефон:", (await ph.p.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 400));
+  await ph.shot("phone-home"); await ph.p.context().close();
 
   // Гроші
   await x.menu("Налаштування"); await p.getByRole("tab", { name: "Гроші" }).click(); await x.wait(800);

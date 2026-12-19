@@ -18,7 +18,8 @@ module.exports = async (b, { open, h, PHONE }) => {
   await x.pick("Постачальник", "Млин");
   await x.p.getByLabel("Номер накладної постачальника").fill("1318");
   await x.line("Борошно пшеничне", 50, 18.9);
-  await x.line("Цукор білий", 10, 32.5);
+  await x.line("Цукор білий", 7);
+  await x.p.getByLabel("Сума Цукор білий").fill("230"); // ціна рахується сама: 32,86
   await x.line("Дріжджі", 1, 96);
   await x.shot("receipt", x.card());
   await x.btn("Зберегти й провести").click(); await x.wait(900); await x.say();

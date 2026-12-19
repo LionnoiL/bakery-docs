@@ -102,7 +102,32 @@ module.exports = async (b, { open, h }) => {
   await x.shot("settings-mail");
   await p.getByRole("button", { name: "Перевірити" }).click(); await x.wait(1500); await x.say();
 
+  // Сповіщення: справжнього Telegram у демо немає — відповіді підставні. Подвійне
+  // підкреслення в імені Telegram забороняє, тож QR зі знімка нікуди не веде.
   await x.wait(3500);
+  const all = ["daily", "drafts", "negative", "low_stock", "backup_error", "send_error"];
+  const rec = (id, name, o) => ({ id, employee_id: id, employee_name: name, linked: true, chat_name: null, events: all,
+    available: all, link_url: null, can_manage: true, last_sent_at: null, last_error: null, ...o });
+  const owner = rec(1, "Мельник Ганна", { chat_name: "Ганна", last_sent_at: `${day(-1).slice(0, 10)}T18:00:05Z` });
+  const tg = { bot: "pekarnya__bot", daily_time: "20:00", last_error: null, candidates: [{ id: 2, name: "Бондар Світлана" }], recipients: [owner] };
+  await p.route("**/api/settings/telegram**", (r) => {
+    if (r.request().method() === "POST") {
+      tg.recipients = [owner, rec(2, "Бондар Світлана", { linked: false, events: ["low_stock"], available: ["drafts", "negative", "low_stock", "send_error"],
+        link_url: "https://t.me/pekarnya__bot?start=pryklad" })];
+      tg.candidates = [];
+    }
+    return r.fulfill({ json: tg });
+  });
+  await tab("Сповіщення");
+  await p.setViewportSize({ width: 1280, height: 860 });
+  await x.shot("notify");
+  await p.getByLabel("Співробітник").click(); await x.wait(300);
+  await p.locator(".ant-select-item-option:visible").first().click();
+  await p.getByRole("button", { name: "Додати", exact: true }).click(); await x.wait(900);
+  await x.shot("notify-link", x.card());
+  await p.locator(".ant-modal:visible").getByRole("button", { name: "Закрити" }).last().click(); await x.wait(500);
+  await p.setViewportSize({ width: 1280, height: 760 });
+  await p.unroute("**/api/settings/telegram**");
   await tab("Бекап");
   await p.locator(".ant-switch:visible").first().click(); // у демо вимкнено, показуємо звичайний стан
   await p.mouse.move(700, 700);
