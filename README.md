@@ -12,5 +12,7 @@
 2. `node tools/shots.js 1` (етапи 1–6) — пройти сценарії етапу й перезняти скріншоти (`PLAYWRIGHT`, `CHROMIUM` —
    шляхи до playwright-core і браузера). Перед повторним запуском демо перезапустити.
    Паралельно: `DEMO_N=3 tools/demo.sh` і `DEMO_N=3 DEMO_PORT=8023 DEMO_SMTP_PORT=2533 node tools/shots.js 3`.
+   Ярлик на телефоні (`shortcut-*.png`) — окремо: `tools/android.sh <тека>` в Android-емуляторі, потім
+   `tools/pointers.py <тека>` домальовує рамки й стрілки (потрібен Pillow). Версії там не видно — щорелізу не перезнімати.
 3. Тексти — у `content/*.txt`, шаблон сторінки — `content/template.html`.
 4. `python3 tools/build.py` — скласти `index.html` (вручну його не правити).
