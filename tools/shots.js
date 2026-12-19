@@ -2,7 +2,7 @@
 // Запуск: node tools/shots.js [етап]   — потрібен playwright-core і Chromium.
 const path = require("path");
 const { chromium } = require(process.env.PLAYWRIGHT || "playwright-core");
-const URL = "http://localhost:8012";
+const URL = `http://localhost:${process.env.DEMO_PORT || 8012}`;
 const OUT = path.join(__dirname, "..", "screenshots");
 
 const PHONE = { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };

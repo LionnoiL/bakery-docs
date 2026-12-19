@@ -1,5 +1,5 @@
 // Етап 6 — довідка: справжні тексти повідомлень (друкуються для звірки з content/6-reference.txt) і приклад на екрані.
-const API = "http://localhost:8012/api";
+const API = `http://localhost:${process.env.DEMO_PORT || 8012}/api`;
 module.exports = async (b, { open, h }) => {
   const enter = async (username, password = "demo-docs") =>
     fetch(API + "/auth/login", { method: "POST", body: new URLSearchParams({ username, password }) });
@@ -36,7 +36,7 @@ module.exports = async (b, { open, h }) => {
   await api("POST", `/products/${pie.id}/prices`, { valid_from: plus(today, 5), price: "31" }, "ціна на ту саму дату");
 
   // Файл обміну: позиція зі штрихкодом і без нього
-  await api("PUT", "/settings", { smtp_host: "localhost", smtp_port: 2525 });
+  await api("PUT", "/settings", { smtp_host: "localhost", smtp_port: Number(process.env.DEMO_SMTP_PORT || 2525) });
   const d = await doc("переміщення", { kind: "transfer", shop_id: shop.id, lines: [{ product_id: pie.id, qty: "3" }, { product_id: roll.id, qty: "2" }] });
   if (!shop.emails?.length) console.log("   у точки немає пошти");
   await api("POST", `/documents/${d.id}/send`, null, "відправити");

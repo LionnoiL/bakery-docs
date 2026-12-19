@@ -103,7 +103,7 @@ module.exports = async (b, { open, h }) => {
   // Імпорт цін
   await p.getByRole("button", { name: "Імпорт з Excel" }).click(); await x.wait(500);
   await p.locator(".ant-modal:visible .ant-segmented-item").filter({ hasText: "Ціни переміщення" }).click(); await x.wait(400);
-  await p.locator(".ant-modal:visible input[type=file]").setInputFiles(path.join(__dirname, "..", ".demo", "prices.xlsx")); await x.wait(1500);
+  await p.locator(".ant-modal:visible input[type=file]").setInputFiles(path.join(__dirname, "..", ".demo", process.env.DEMO_N || "", "prices.xlsx")); await x.wait(1500);
   await x.shot("import-prices", x.card());
   await x.btn("Застосувати").click(); await x.wait(1200); await x.say();
   console.log("   у списку:", (await row("Мініпіца").innerText()).replace(/\s+/g, " "));

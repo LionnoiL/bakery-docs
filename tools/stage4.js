@@ -1,5 +1,5 @@
 // Етап 4 — звіти й гроші.
-const API = "http://localhost:8012/api";
+const API = `http://localhost:${process.env.DEMO_PORT || 8012}/api`;
 module.exports = async (b, { open, h }) => {
   const login = async (user) => {
     const t = await (await fetch(API + "/auth/login", { method: "POST", body: new URLSearchParams({ username: user, password: "demo-docs" }) })).json();

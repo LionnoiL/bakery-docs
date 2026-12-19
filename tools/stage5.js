@@ -1,5 +1,5 @@
 // Етап 5 — каса (обладнання — заглушки, див. demo.sh).
-const API = "http://localhost:8012/api";
+const API = `http://localhost:${process.env.DEMO_PORT || 8012}/api`;
 module.exports = async (b, { open, h }) => {
   const t = await (await fetch(API + "/auth/login", { method: "POST", body: new URLSearchParams({ username: "admin", password: "demo-docs" }) })).json();
   const api = async (method, url, body) => {
@@ -170,7 +170,7 @@ module.exports = async (b, { open, h }) => {
   await q.locator(".ant-drawer-close:visible").click(); await y.wait(600);
   await q.getByRole("tab", { name: "Видалення з кошика" }).click(); await y.wait(1000); await y.shot("cart-voids");
   for (const [key, name] of [["sales", "report-sales"], ["shifts", "report-shifts"], ["retail-margin", null]]) {
-    await q.goto(`http://localhost:8012/#/reports?tab=${key}`); await y.wait(1800);
+    await q.goto(`http://localhost:${process.env.DEMO_PORT || 8012}/#/reports?tab=${key}`); await y.wait(1800);
     if (name) await y.shot(name); else console.log("   нижче собівартості:", await q.locator("tbody tr.ant-table-row:visible").count());
   }
   await y.menu("Документи"); await y.wait(900);

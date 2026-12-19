@@ -1,5 +1,7 @@
 // Етап 3 — адміністратор: співробітники, ролі, журнал, налаштування, пошта, бекап, ліцензія.
-const API = "http://localhost:8012/api";
+const fs = require("fs");
+const path = require("path");
+const API = `http://localhost:${process.env.DEMO_PORT || 8012}/api`;
 module.exports = async (b, { open, h }) => {
   const x = h(await open(b, "admin"));
   const { p } = x;
@@ -109,6 +111,26 @@ module.exports = async (b, { open, h }) => {
   await p.getByRole("button", { name: "Створити бекап зараз" }).click(); await x.wait(3500); await x.say();
   await row("bakery-").click(); await x.wait(3000);
   await x.shot("backup-copies");
+  // Копія поза сервером: справжня тека демо, на знімку — звичний шлях Windows.
+  const away = path.join(__dirname, "..", ".demo", process.env.DEMO_N || "", "offsite");
+  fs.rmSync(away, { recursive: true, force: true }); fs.mkdirSync(away, { recursive: true });
+  await p.route("**/api/settings/offsite**", async (r) => {
+    const res = await r.fetch(); const j = await res.json();
+    if (j.dir) j.dir = "E:\\Bakery-копії";
+    await r.fulfill({ response: res, json: j });
+  });
+  await p.getByRole("tab", { name: "Поза сервером" }).click(); await x.wait(1000);
+  await p.getByLabel("Тека для копій").fill(away);
+  await p.getByRole("button", { name: "Зберегти" }).last().click(); await x.wait(1000); await x.say();
+  await p.getByRole("button", { name: "Вивантажити останню копію зараз" }).click(); await x.wait(3000); await x.say();
+  console.log("   поза сервером:", fs.readdirSync(away).join(" "));
+  await x.wait(3500);
+  await p.setViewportSize({ width: 1280, height: 1000 });
+  await x.shot("backup-offsite");
+  await p.setViewportSize({ width: 1280, height: 760 });
+  await p.unroute("**/api/settings/offsite**");
+  await p.getByRole("tab", { name: "Копії" }).click(); await x.wait(700);
+  await row("bakery-").click(); await x.wait(500);
   // Відновлення: змінюємо адресу ФОП, відновлюємо копію й дивимось, що повернулось.
   const fop = async () => (await boss("GET", "/settings")).fop_address;
   const was = await fop();

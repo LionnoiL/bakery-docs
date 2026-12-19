@@ -4,6 +4,7 @@
 bakery_docs — робочу базу не чіпає. Усі назви, ціни, рецептури й люди вигадані.
 """
 
+import os
 import random
 import sys
 from datetime import time, timedelta
@@ -14,7 +15,7 @@ from sqlalchemy import select
 
 from app.core.config import settings as env
 
-assert env.database_url.rsplit("/", 1)[1] == "bakery_docs", "Лише для бази bakery_docs"
+assert env.database_url.rsplit("/", 1)[1].startswith("bakery_docs"), "Лише для бази bakery_docs"
 
 from app import demo_seed as d  # noqa: E402
 from app.core.database import SessionLocal  # noqa: E402
@@ -154,7 +155,7 @@ def main() -> None:
         cfg.allow_negative_stock = False
         cfg.backup_enabled = False
         cfg.money_since = business_today().replace(day=1)
-        cfg.smtp_host, cfg.smtp_port, cfg.smtp_security = "localhost", 2525, "none"
+        cfg.smtp_host, cfg.smtp_port, cfg.smtp_security = "localhost", int(os.environ.get("DEMO_SMTP_PORT", 2525)), "none"
         cfg.smtp_from = "pekarnya@example.com"
         db.flush()
 
